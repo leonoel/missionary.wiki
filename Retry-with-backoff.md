@@ -1,5 +1,3 @@
-# Retry with backoff
-
 In distributed systems, failures happen : servers crash and reboot, network is unreliable (especially when targeting mobile devices). In many cases it's perfectly acceptable to retry a request after failure, hoping for better conditions. Special care should be taken, however :
 * Failures worth retrying are those due to a temporary degradation of technical environment, not those due to business errors (in this case, there's no point retrying).
 * Retry rate must be under control, because spamming a server experiencing a burst of load is likely to make the situation even worse.
