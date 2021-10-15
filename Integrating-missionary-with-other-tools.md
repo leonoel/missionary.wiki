@@ -1,5 +1,5 @@
 ## core.async channel flow
-```
+```clojure
   (defn forever [task]
     (m/ap (m/? (m/?> (m/seed (repeat task))))))
 
