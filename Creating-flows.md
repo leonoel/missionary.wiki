@@ -13,9 +13,9 @@
   (m/via
    m/blk
    (let [r (async/<!! chan)]
-     (if r
-       r
-       (throw (ex-info "take cancelled, channel closed" {:cancelled? true}))))))
+     (if (nil? r)
+       (throw (ex-info "take cancelled, channel closed" {:cancelled? true}))
+       r))))
 
 (defn channel-flow [ch-recv]
   (forever (take! ch-recv)))
