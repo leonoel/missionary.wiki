@@ -35,7 +35,7 @@ Debouncing is a special case of switching, the continuation is a `sleep` where t
   (m/? (->> input
          (debounce 50)
          (m/reduce conj)))
-  := [3 8 13 18 23 28 33 38 43 48 49])
+  := [4 9 14 19 24])
 ```
 
 ## Throttle
