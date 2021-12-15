@@ -4,7 +4,7 @@ This discrete input flow produces successive integers in 5 bursts of 5.
 ```clojure
 (def input
   (->> (m/ap (m/? (m/sleep (m/?> (m/seed (cycle [100 10 10 10 10]))))))
-    (m/eduction (take 25) (map-indexed (fn [i _] i)))))
+       (m/eduction (take 25) (map-indexed (fn [i _] i)))))
 ```
 
 Debounce delays the propagation of each event by a fixed duration, in order to detect a burst. When the burst is over, the last event of the burst is emitted.
