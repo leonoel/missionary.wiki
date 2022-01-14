@@ -60,16 +60,14 @@ As usual, we can keep stack frames under control using `loop` to make the iterat
 
 ```clojure
 (defn pages
-  ([] (pages :start))
-  ([id]
-   (m/ap
-     (loop [id id]
-       (let [x (->> [:page :next]
-                    (map (m/? (api id)))         ;; fetch current page and next id
-                    (remove nil?)                ;; detect end of stream
-                    (m/seed)                     ;; seed branches
-                    (m/?>))]                     ;; fork the process
-         (if (uuid? x) (recur x) x))))))         ;; depending on the branch, emit the value or request more
+    ([] (pages :start))
+    ([id]
+     (m/ap
+       (loop [id id]
+         (let [{:keys [page next]} (m/? (api id))]          ;; fetch current page and next id
+           (if next                                         ;; detect end of stream 
+             (m/amb> page (recur next))                     ;; if not over, emit the page and continue
+             page))))))                                     ;; otherwise, emit the page and stop
 ```
 
 ```clojure
