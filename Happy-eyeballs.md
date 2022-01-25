@@ -12,7 +12,7 @@ The core of the algorithm is the `attempt` function, recursively building succes
     ;; assigning this dataflow variable will trigger next attempt
     (let [trigger (m/dfv)]
       (m/race
-        ;; try to connect to endpoing
+        ;; try to connect to endpoint
         (m/sp (try (let [x (m/? connector)
                          y (chosen x)]
                      ;; if another attempt succeeded, close socket before terminate
