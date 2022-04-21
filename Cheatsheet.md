@@ -1,47 +1,47 @@
 ## Tasks
 
-### Create
+#### Create
 
 [`never`][], [`sleep`][], [`sp`][], [`timeout`][], [`via`][], [`via-call`][],
 [`reduce`][]
 
-### Transform
+#### Transform
 
 [`absolve`][], [`attempt`][], [`compel`][], [`sp`][]
 
-### Compose
+#### Compose
 
 [`join`][], [`race`][], [`sp`][]
 
-### Operate
+#### Operate
 
 [`!`][], [`?`][]
 
-### Execute
+#### Execute
 
 [`?`][]
 
 
 ## Flows
 
-### Create
+#### Create
 
 [`ap`][], [`none`][], [`observe`][], [`seed`][], [`subscribe`][], [`watch`][]
 
-### Transform
+#### Transform
 
 [`ap`][], [`buffer`][], [`eduction`][], [`group-by`][], [`reductions`][],
 [`relieve`][]
 
-### Compose
+#### Compose
 
 [`latest`][], [`sample`][], [`zip`][]
 
-### Operate
+#### Operate
 
 [`?<`][], [`?=`][], [`?>`][], [`amb=`][], [`amb>`][]
 
-### To a Task
+#### To a task
 
 [`reduce`][]
 
