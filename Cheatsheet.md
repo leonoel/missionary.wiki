@@ -35,7 +35,7 @@
 
 #### Compose
 
-[`latest`][], [`sample`][], [`zip`][]
+[`ap`][], [`latest`][], [`sample`][], [`zip`][]
 
 #### Operate
 
