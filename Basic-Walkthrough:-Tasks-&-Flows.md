@@ -100,7 +100,7 @@ the process on arrival of a new value from a flow.
 See documentation for `?>`, `?<` and `?=`.
 
 ```clojure
-(m/ap (for [i (range 4)] (m/?> i)))
+(m/ap (println (m/?> (m/seed [1 2]))))
 ```
 
 Flows are not executed/consumed at creation.
