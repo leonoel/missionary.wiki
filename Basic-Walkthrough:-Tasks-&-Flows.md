@@ -2,12 +2,20 @@
 
 ## Introduction
 
-This walkthrough will introduce the Missionary API concepts of Tasks and Flows.
+This walkthrough will introduce the Missionary API concepts of task and flow.
 
 Follow along by starting a repl:
 
+**`clj`**
+
 ```shell
 clj -Sdeps '{:deps {missionary/missionary {:mvn/version "b.26"}}}'
+```
+
+**`cljs`**
+
+```shell
+clj -Sdeps '{:deps {org.clojure/clojurescript {:mvn/version "1.10.758"} missionary/missionary {:mvn/version "b.26"}}}' -M -m cljs.main
 ```
 
 In a repl session, require the Missionary library:
@@ -16,51 +24,90 @@ In a repl session, require the Missionary library:
 (require '[missionary.core :as m])
 ```
 
-## Tasks
+## Task
 
-A Missionary task is a definition of work to do later in *cooperation* with
-other tasks.
+A Missionary task is a value representing an action to be performed.
 
-Use various API functions to create cooperating tasks.
+Use various API functions to create tasks.
 
 ```clojure
 (m/sleep 800) ; a sleep task
 (m/timeout (m/sleep 1000) 800) ; a timeout task
 ```
 
-Some tasks do not cooperate well, blocking on IO or taking a lot of CPU time.
-Use `via` to define them, so they will run on an OS thread.
+Use a sequential process block to create a task from a body of forms.
+
+```clojure
+(m/sp (println "one") :two)
+```
+
+Compose tasks, **inside a process block**, by running them and waiting on
+their values with `?`.
+
+```clojure
+(m/sp (println "Let's take a nap...")
+      (str (m/? (m/sleep 900 "Hi "))
+           (m/? (m/sleep 100 "there!"))))
+```
+
+A task is not executed when created, it should be explicitly started. Because
+a task has no identity the same task can be run an arbitrary number of times.
+Each time the underlying action will be performed and may produce different
+results.
+
+A Missionary task is implemented as described at [leonoel/task][].
+It is a function which can be asynchronously executed when provided with a
+success continuation function and an error continuation function. It then
+returns a function which can be used to cancel the task execution.
+
+Pseudo-code description:
+
+```
+task is (fn [success-continuation error-continuation]) which returns cancel-fn
+continuation is (fn [value] ...)
+cancel-fn is (fn [])
+```
+
+Asynchronously run a task by invoking it and use continuation functions to
+process a successful or failing result.
+
+```clojure
+((m/sp "world") #(println "Hello" %)
+                #(println :KO %))  ; (on stdout) Hello world
+```
+
+Cancel a task using its cancel function.
+
+```clojure
+(def a-task (m/sleep 15000 :done))
+(def cancel (a-task #(println :ok %) (fn [_] (println :KO))))
+(cancel a-task)  ; (on stdout) :KO
+```
+
+Alternatively, **if the host platform supports blocking thread**, a task can be
+executed using the `?` function outside of any process block.
+
+**`clj only`**
+
+```clojure
+(m/? (m/sp :hello)) ; => :hello
+```
+
+**`clj only`**
+
+Task blocking on IO or taking a lot of CPU time can be created with `via` to be
+executed on an OS thread.
 
 ```clojure
 (m/via m/blk (Thread/sleep 5000) :done)
 (m/via m/cpu (+ 1 1))
 ```
 
-Use a sequential process block to create a task from a body of forms.
-
-```clojure
-(m/sp (println "one") :two (println "three"))
-```
-
-Tasks are not executed on creation. To execute a task use `?` out of any
-process block.
-
-```clojure
-(m/? (m/sp :hello)) ; => :hello
-```
-
-Compose tasks by getting their values with `?` inside a process block.
-
-```clojure
-(m/? (m/sp
-       (println "Let's take a nap...")
-       (str (m/? (m/sleep 900 "Hi "))
-            (m/? (m/sleep 100 "there!"))))) ; => "Hi there!"
-```
-
-### Tasks Examples
+### Task Examples
 
 Create two tasks and read them values sequentially.
+
+**`clj`**
 
 ```clojure
 (let [v1 (m/? (m/sp "hi"))
@@ -70,6 +117,8 @@ Create two tasks and read them values sequentially.
 
 Create two tasks and read them values asynchronously.
 
+**`clj`**
+
 ```clojure
 (let [[v1 v2] (m/? (m/join vector
                            (m/sp "hi")
@@ -77,14 +126,11 @@ Create two tasks and read them values asynchronously.
   (printf "Read %s from %s%n" v1 v2))
 ```
 
-**Question:** How can we consume tasks' values as soon as they are produced?  
-**Response:** Let's talk about flows!
 
+## Flow
 
-## Flows
-
-A Missionary flow represents a process able to produce an arbitrary number
-of values, at any point in time, before terminating.
+A Missionary flow is a value representing a process able to produce an
+arbitrary number of values, at any point in time, before terminating.
 
 Use various API functions to create, compose or transform flows.
 
@@ -94,18 +140,21 @@ Use various API functions to create, compose or transform flows.
 (m/eduction (map inc) (m/seed [1 2 3]))
 ```
 
-Use ambiguous process block to create a flow from a body of forms.  
+Use ambiguous process block to create a flow from a body of forms.
+
 In an ambiguous process block, various functions can *fork*
-the process on arrival of a new value from a flow.  
-See documentation for `?>`, `?<` and `?=`.
+the process on arrival of a new value from a flow. See documentation for
+`?>`, `?<` and `?=`.
 
 ```clojure
-(m/ap (println (m/?> (m/seed [1 2]))))
+(m/ap (println (m/? (m/seed [1 2]))))
 ```
 
 Flows are not executed/consumed at creation.
 You must execute a task to consume them.
 Use the `reduce` API function to define a task from a flow.
+
+**`clj`**
 
 ```clojure
 (let [a-flow (m/seed (range 4))
@@ -113,8 +162,10 @@ Use the `reduce` API function to define a task from a flow.
   (m/? a-task)) ; => [0 1 2 3]
 ```
 
-**Tip:** If your flow generates side-effects, drain it with `reduce` and
+**Tip:** If a flow generates side-effects, drain it with `reduce` and
 `(constantly nil)`.
+
+**`clj`**
 
 ```clojure
 (m/? (m/reduce
@@ -122,9 +173,11 @@ Use the `reduce` API function to define a task from a flow.
       (m/ap (println "Hi" (m/?= (m/seed (range 20)))))))
 ```
 
-### Flows Examples
+### Flow Examples
 
 Produce 1000 values asynchronously and read them as soon as they are available.
+
+**`clj`**
 
 ```clojure
 (let [begin (System/currentTimeMillis)
@@ -143,3 +196,5 @@ Produce 1000 values asynchronously and read them as soon as they are available.
                    0 values))]
   (println "Read" n "msgs in" (- (System/currentTimeMillis) begin) "ms"))
 ```
+
+[leonoel/task]: https://github.com/leonoel/task
