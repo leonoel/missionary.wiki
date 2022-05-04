@@ -147,7 +147,7 @@ the process on arrival of a new value from a flow. See documentation for
 `?>`, `?<` and `?=`.
 
 ```clojure
-(m/ap (println (m/? (m/seed [1 2]))))
+(m/ap (println (m/?> (m/seed [1 2]))))
 ```
 
 Flows are not executed/consumed at creation.
