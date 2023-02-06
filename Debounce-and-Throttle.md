@@ -21,13 +21,14 @@ throttle ----------X-----X--------X-----X--------X-----X--------X-----X--------X
 Debouncing is a special case of switching, the continuation is a `sleep` where the cancellation error is ignored.
 
 ```clojure
+(import '(missionary Cancelled))
+
 (defn debounce [dur >in]
   (m/ap
     (let [x (m/?< >in)]
       (try (m/? (m/sleep dur x))
-           (catch Exception e
-             (if (:cancelled (ex-data e))
-               (m/amb>) (throw e)))))))
+           (catch Cancelled e
+             (m/amb>))))))
 ```
 
 ```clojure
