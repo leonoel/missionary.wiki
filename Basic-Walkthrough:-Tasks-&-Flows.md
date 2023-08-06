@@ -81,7 +81,7 @@ Cancel a task using its cancel function.
 ```clojure
 (def a-task (m/sleep 15000 :done))
 (def cancel (a-task #(println :ok %) (fn [_] (println :KO))))
-(cancel a-task)  ; (on stdout) :KO
+(cancel)  ; (on stdout) :KO
 ```
 
 Alternatively, **if the host platform supports blocking thread**, a task can be
