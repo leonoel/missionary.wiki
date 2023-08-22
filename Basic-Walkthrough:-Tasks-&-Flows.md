@@ -9,13 +9,13 @@ Follow along by starting a repl:
 **`clj`**
 
 ```shell
-clj -Sdeps '{:deps {missionary/missionary {:mvn/version "b.26"}}}'
+clj -Sdeps '{:deps {missionary/missionary {:mvn/version "b.31"}}}'
 ```
 
 **`cljs`**
 
 ```shell
-clj -Sdeps '{:deps {org.clojure/clojurescript {:mvn/version "1.10.758"} missionary/missionary {:mvn/version "b.26"}}}' -M -m cljs.main
+clj -Sdeps '{:deps {org.clojure/clojurescript {:mvn/version "1.11.60"} missionary/missionary {:mvn/version "b.31"}}}' -M -m cljs.main
 ```
 
 In a repl session, require the Missionary library:
