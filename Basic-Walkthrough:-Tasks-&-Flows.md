@@ -144,7 +144,7 @@ Use ambiguous process block to create a flow from a body of forms.
 
 In an ambiguous process block, various functions can *fork*
 the process on arrival of a new value from a flow. See documentation for
-`?>`, `?<` and `?=`.
+`?>` and `?<`.
 
 ```clojure
 (m/ap (println (m/?> (m/seed [1 2]))))
@@ -185,7 +185,7 @@ Produce 1000 values asynchronously and read them as soon as they are available.
       inputs (repeat 1000 (m/via m/cpu "hi")) ;; a task has no identity, it can be reused
       values (m/ap
                (let [flow (m/seed inputs)     ;; create a flow of tasks to execute
-                     task (m/?= flow)]        ;; from here, fork on every task in **parallel**
+                     task (m/?> ##Inf flow)]  ;; from here, fork on every task in **parallel**
                  (m/? task)))                 ;; get a forked task value when available
 
       ;; drain the flow of values and count them
