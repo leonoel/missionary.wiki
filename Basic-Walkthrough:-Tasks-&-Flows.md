@@ -170,7 +170,7 @@ Use the `reduce` API function to define a task from a flow.
 ```clojure
 (m/? (m/reduce
       (constantly nil)
-      (m/ap (println "Hi" (m/?= (m/seed (range 20)))))))
+      (m/ap (println "Hi" (m/?> ##Inf (m/seed (range 20)))))))
 ```
 
 ### Flow Examples
