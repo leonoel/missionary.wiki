@@ -28,7 +28,7 @@ Debouncing is a special case of switching, the continuation is a `sleep` where t
     (let [x (m/?< >in)]
       (try (m/? (m/sleep dur x))
            (catch Cancelled e
-             (m/amb>))))))
+             (m/amb))))))
 ```
 
 ```clojure
@@ -45,7 +45,7 @@ Throttle is essentially about backpressure management, it can be implemented wit
 (defn throttle [dur >in]
   (m/ap
     (let [x (m/?> (m/relieve {} >in))]
-      (m/amb> x (do (m/? (m/sleep dur)) (m/amb>))))))
+      (m/amb x (do (m/? (m/sleep dur)) (m/amb))))))
 ```
 
 ```clojure
