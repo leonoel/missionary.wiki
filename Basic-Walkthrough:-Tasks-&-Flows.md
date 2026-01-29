@@ -105,7 +105,7 @@ executed on an OS thread.
 
 ### Task Examples
 
-Create two tasks and read them values sequentially.
+Create two tasks and read their values sequentially.
 
 **`clj`**
 
@@ -115,7 +115,7 @@ Create two tasks and read them values sequentially.
   (printf "Read %s from %s%n" v1 v2))
 ```
 
-Create two tasks and read them values asynchronously.
+Create two tasks and read their values asynchronously.
 
 **`clj`**
 
