@@ -43,6 +43,7 @@ The pattern is the same, but `core.async` channels have no error semantics so yo
 (require '[clojure.core.async :as a])
 
 (defn chan! "Runs given task and returns a core.async channel eventually filled with a thunk of the result." [t]
+  [t]
   (let [c (a/chan)]
     (t #(a/put! c (fn [] %)) #(a/put! c (fn [] (throw %))))
     c))
